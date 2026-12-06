@@ -354,7 +354,12 @@
         fbMods = { ...appMod, ...authMod, ...fsMod };
         const app = fbMods.initializeApp(cfg);
         auth = fbMods.getAuth(app);
-        db = fbMods.getFirestore(app);
+        // Bazı ağlarda/tarayıcılarda Firestore'un varsayılan bağlantısı takılır; "long polling" bunu aşar.
+        try {
+          db = fbMods.initializeFirestore(app, { experimentalForceLongPolling: true });
+        } catch (e) {
+          db = fbMods.getFirestore(app);
+        }
         if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
           await fbMods.signInWithCustomToken(auth, __initial_auth_token);
         } else {
